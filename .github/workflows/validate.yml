@@ -1,0 +1,30 @@
+name: validate-sigma-rules
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Validate rule structure
+        run: python tests/validate_rules.py
+
+      - name: Check coverage matrix is up to date
+        run: |
+          python tests/coverage_matrix.py --write
+          git diff --exit-code COVERAGE.md \
+            || (echo "COVERAGE.md is stale — run: python tests/coverage_matrix.py --write" && exit 1)

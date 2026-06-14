@@ -1,0 +1,24 @@
+title: Possible DNS Tunneling via High Query Volume
+id: 5a2b3c4d-0001-4e5f-8a9b-0c1d2e3f4a5b
+status: experimental
+description: >
+  Detects a high volume of DNS queries with long subdomain labels to a single
+  parent domain, characteristic of DNS tunneling used for exfiltration or C2.
+references:
+  - https://attack.mitre.org/techniques/T1048/
+author: Djaberi K.
+date: 2026/05/30
+tags:
+  - attack.exfiltration
+  - attack.t1048
+logsource:
+  category: dns_query
+  product: windows
+detection:
+  selection:
+    QueryName|re: '^[A-Za-z0-9+/=._-]{50,}\.'
+  timeframe: 5m
+  condition: selection | count() by src_ip > 100
+falsepositives:
+  - CDNs, antivirus cloud lookups, and some SaaS apps using long DNS labels
+level: medium

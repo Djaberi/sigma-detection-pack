@@ -1,0 +1,30 @@
+title: Active Directory Reconnaissance Commands
+id: 8a2b3c4d-0001-4e5f-8a9b-0c1d2e3f4a5b
+status: experimental
+description: >
+  Detects built-in commands frequently used to enumerate Active Directory users,
+  groups, and domain trust relationships during the discovery phase.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: Djaberi K.
+date: 2026/06/05
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_net:
+    CommandLine|contains:
+      - 'net group "Domain Admins"'
+      - 'net group "Enterprise Admins"'
+      - 'net user /domain'
+  selection_tools:
+    Image|endswith:
+      - '\nltest.exe'
+      - '\dsquery.exe'
+  condition: selection_net or selection_tools
+falsepositives:
+  - Administrators and helpdesk performing legitimate directory queries
+level: medium

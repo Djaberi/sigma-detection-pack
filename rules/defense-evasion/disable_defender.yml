@@ -1,0 +1,26 @@
+title: Attempt to Disable Microsoft Defender
+id: 4a2b3c4d-0002-4e5f-8a9b-0c1d2e3f4a5b
+status: experimental
+description: >
+  Detects PowerShell commands that disable real-time monitoring or add broad
+  exclusions to Microsoft Defender, used to evade detection.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+author: Djaberi K.
+date: 2026/05/28
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - 'Set-MpPreference -DisableRealtimeMonitoring $true'
+      - 'Add-MpPreference -ExclusionPath'
+      - 'Set-MpPreference -DisableIOAVProtection $true'
+  condition: selection
+falsepositives:
+  - Administrators intentionally configuring Defender exclusions
+level: high

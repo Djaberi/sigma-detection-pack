@@ -1,0 +1,27 @@
+title: Certutil Used to Download Remote File
+id: 2a2b3c4d-0003-4e5f-8a9b-0c1d2e3f4a5b
+status: experimental
+description: >
+  Detects certutil.exe being abused to download files from a remote URL, a
+  living-off-the-land technique for staging payloads.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+author: Djaberi K.
+date: 2026/05/25
+tags:
+  - attack.command_and_control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\certutil.exe'
+    CommandLine|contains:
+      - 'urlcache'
+      - 'verifyctl'
+    CommandLine|contains: 'http'
+  condition: selection
+falsepositives:
+  - Rare legitimate certificate retrieval over HTTP
+level: high

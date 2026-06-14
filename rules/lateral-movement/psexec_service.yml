@@ -1,0 +1,32 @@
+title: PsExec-Style Service Creation
+id: 7a2b3c4d-0001-4e5f-8a9b-0c1d2e3f4a5b
+status: experimental
+description: >
+  Detects creation of a Windows service whose binary path points to a temporary
+  or remote location, consistent with PsExec-style remote execution used for
+  lateral movement.
+references:
+  - https://attack.mitre.org/techniques/T1021/002/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: Djaberi K.
+date: 2026/06/03
+tags:
+  - attack.lateral_movement
+  - attack.t1021.002
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ImagePath|contains:
+      - '\Temp\'
+      - '\ADMIN$\'
+      - 'powershell'
+      - 'cmd.exe /c'
+  condition: selection
+falsepositives:
+  - Some legitimate remote-management and deployment tools
+level: high

@@ -1,0 +1,32 @@
+title: Suspicious Process Accessing LSASS
+id: 1a2b3c4d-0002-4e5f-8a9b-0c1d2e3f4a5b
+status: experimental
+description: >
+  Detects non-system processes opening a handle to lsass.exe with access rights
+  used for memory reads, indicative of credential theft.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+author: Djaberi K.
+date: 2026/05/21
+tags:
+  - attack.credential_access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|contains:
+      - '0x1010'
+      - '0x1410'
+      - '0x143a'
+  filter_known:
+    SourceImage|endswith:
+      - '\wininit.exe'
+      - '\Microsoft\Windows Defender\MsMpEng.exe'
+  condition: selection and not filter_known
+falsepositives:
+  - EDR and AV agents legitimately inspecting LSASS
+  - Some backup and diagnostic tools
+level: high
